@@ -1,0 +1,1855 @@
+/* VideoPlayer.module.css */
+
+.playerContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  cursor: default;
+}
+
+.playerContainer.hideCursor {
+  cursor: none;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Subtitle styling */
+.video::cue {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 1em;
+  line-height: 1.4;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.loading,
+.error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.95);
+  color: white;
+  flex-direction: column;
+  gap: 1.5rem;
+  z-index: 10;
+}
+
+.loadingHint {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.875rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #e50914;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.errorContent {
+  text-align: center;
+  padding: 2rem;
+  max-width: 600px;
+}
+
+.errorContent svg {
+  color: #e50914;
+  margin-bottom: 1.5rem;
+}
+
+.errorContent h3 {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+  color: #e50914;
+  font-weight: 600;
+}
+
+.errorContent p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.errorActions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.retryButton {
+  padding: 0.75rem 1.5rem;
+  background: #e50914;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.retryButton:hover {
+  background: #f40612;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
+}
+
+.retryButton:active {
+  transform: translateY(0);
+}
+
+/* Server hint in error */
+.serverHint {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.serverHint p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.serverHint svg {
+  color: #a855f7;
+}
+
+/* Rainbow glow animation for server button */
+@keyframes rainbowGlow {
+  0% {
+    box-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 30px #ff0000;
+  }
+  14% {
+    box-shadow: 0 0 10px #ff7f00, 0 0 20px #ff7f00, 0 0 30px #ff7f00;
+  }
+  28% {
+    box-shadow: 0 0 10px #ffff00, 0 0 20px #ffff00, 0 0 30px #ffff00;
+  }
+  42% {
+    box-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00, 0 0 30px #00ff00;
+  }
+  57% {
+    box-shadow: 0 0 10px #0000ff, 0 0 20px #0000ff, 0 0 30px #0000ff;
+  }
+  71% {
+    box-shadow: 0 0 10px #4b0082, 0 0 20px #4b0082, 0 0 30px #4b0082;
+  }
+  85% {
+    box-shadow: 0 0 10px #9400d3, 0 0 20px #9400d3, 0 0 30px #9400d3;
+  }
+  100% {
+    box-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000, 0 0 30px #ff0000;
+  }
+}
+
+@keyframes pulsate {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.serverButtonHighlight {
+  animation: rainbowGlow 2s linear infinite, pulsate 1s ease-in-out infinite;
+}
+
+/* Controls */
+.controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.7) 50%, transparent 100%);
+  padding: 4rem 2rem 1.5rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.controls.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+/* Progress bar */
+.progressContainer {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+  transition: height 0.2s ease;
+}
+
+.progressContainer:hover {
+  height: 8px;
+}
+
+.progressBuffered {
+  position: absolute;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.progressFilled {
+  position: absolute;
+  height: 100%;
+  background: linear-gradient(90deg, #e50914 0%, #ff1a1a 100%);
+  border-radius: 3px;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.5);
+}
+
+.progressThumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.progressContainer:hover .progressThumb {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Control buttons */
+.controlsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.leftControls,
+.rightControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  opacity: 0.9;
+  border-radius: 50%;
+}
+
+.btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn.active {
+  color: #e50914;
+  opacity: 1;
+}
+
+/* Volume */
+.volumeContainer {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: 100px;
+  padding: 0;
+  margin: 0;
+}
+
+.volumeSlider {
+  width: 100%;
+  height: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: all 0.2s ease;
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+/* Webkit (Chrome, Safari, Edge) */
+.volumeSlider::-webkit-slider-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+}
+
+.volumeSlider:hover::-webkit-slider-track {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.volumeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  margin-top: -4px;
+}
+
+.volumeSlider:hover::-webkit-slider-thumb {
+  transform: scale(1.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Firefox */
+.volumeSlider::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+}
+
+.volumeSlider:hover::-moz-range-track {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.volumeSlider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.volumeSlider:hover::-moz-range-thumb {
+  transform: scale(1.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Progress fill effect using gradient */
+.volumeSlider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right,
+      #e50914 0%,
+      #e50914 var(--volume-percent, 100%),
+      rgba(255, 255, 255, 0.3) var(--volume-percent, 100%),
+      rgba(255, 255, 255, 0.3) 100%);
+  height: 4px;
+  border-radius: 2px;
+}
+
+.volumeSlider::-moz-range-progress {
+  background: #e50914;
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Volume Indicator Overlay */
+.volumeIndicator {
+  position: absolute;
+  top: 50%;
+  right: 2rem;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  z-index: 100;
+  animation: volumeFadeIn 0.2s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+@keyframes volumeFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.volumeIndicatorIcon {
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.volumeIndicatorBar {
+  width: 6px;
+  height: 100px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.volumeIndicatorFill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, #e50914, #ff4444);
+  transition: height 0.1s ease;
+  border-radius: 3px;
+}
+
+.volumeIndicatorText {
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 600;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* Time display */
+.time {
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+/* Settings */
+.settingsContainer {
+  position: relative;
+}
+
+.settingsMenu {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 1rem;
+  background: rgba(20, 20, 20, 0.98);
+  backdrop-filter: blur(20px);
+  border-radius: 12px;
+  padding: 0.75rem;
+  min-width: 200px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: slideUp 0.2s ease;
+  z-index: 200;
+  pointer-events: auto;
+  cursor: default;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settingsSection {
+  margin-bottom: 0.75rem;
+}
+
+.settingsSection:last-child {
+  margin-bottom: 0;
+}
+
+.sourcesList {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.sourcesList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sourcesList::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.sourcesList::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.sourcesList::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.settingsLabel {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.settingsOption {
+  width: 100%;
+  background: none;
+  border: none;
+  color: white;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  display: block;
+}
+
+.settingsOption:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.settingsOption.active {
+  background: rgba(229, 9, 20, 0.2);
+  color: #e50914;
+  font-weight: 600;
+}
+
+/* Tabs */
+.tabsContainer {
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 0.5rem;
+}
+
+.tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0.75rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab.active {
+  color: #e50914;
+  border-bottom-color: #e50914;
+}
+
+/* Title overlay */
+.titleOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 2rem;
+  padding-left: 10rem; /* Leave space for back button on desktop */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
+  color: white;
+  z-index: 5;
+  animation: fadeIn 0.3s ease;
+  pointer-events: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.titleContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.titleOverlay h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  line-height: 1.2;
+}
+
+.episodeInfo {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.progressInfo {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  margin-top: 0.25rem;
+}
+
+/* Center play button */
+.centerPlayButton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(229, 9, 20, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 3;
+  box-shadow: 0 8px 32px rgba(229, 9, 20, 0.4);
+}
+
+.centerPlayButton:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: rgba(229, 9, 20, 1);
+  box-shadow: 0 12px 48px rgba(229, 9, 20, 0.6);
+}
+
+.centerPlayButton:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.centerPlayButton svg {
+  color: white;
+  margin-left: 6px;
+}
+
+/* Next Episode Container */
+.nextEpisodeContainer {
+  position: absolute;
+  bottom: 100px;
+  right: 2rem;
+  z-index: 25;
+  animation: slideInRight 0.5s ease-out;
+}
+
+/* Dismiss button (X) */
+.nextEpisodeDismiss {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  background: #1a1a1a !important;
+  border: 2px solid rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.nextEpisodeDismiss:hover {
+  background: #333333 !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  transform: scale(1.15);
+}
+
+.nextEpisodeDismiss:active {
+  transform: scale(1.05);
+}
+
+.nextEpisodeDismiss svg {
+  width: 14px;
+  height: 14px;
+  fill: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Next Episode Button */
+.nextEpisodeButton {
+  background: linear-gradient(135deg, rgba(229, 9, 20, 0.95) 0%, rgba(180, 0, 15, 0.95) 100%);
+  color: #fff;
+  padding: 0.875rem 1.25rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 600;
+  box-shadow: 0 8px 32px rgba(229, 9, 20, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 220px;
+}
+
+.nextEpisodeButton:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(229, 9, 20, 0.5), 0 6px 16px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, rgba(255, 20, 30, 0.98) 0%, rgba(200, 10, 20, 0.98) 100%);
+}
+
+.nextEpisodeButton:active {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* Countdown circle */
+.nextEpisodeCountdown {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.countdownCircle {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.countdownCircleBg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 3;
+}
+
+.countdownCircleProgress {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+.countdownNumber {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Episode info */
+.nextEpisodeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.nextEpisodeLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.nextEpisodeTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.nextEpisodeIcon {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Responsive - Main mobile styles */
+@media (max-width: 768px) {
+  .volumeContainer {
+    display: none;
+  }
+
+  .volumeIndicator {
+    right: 1rem;
+    padding: 1rem;
+  }
+
+  .volumeIndicatorBar {
+    height: 80px;
+  }
+
+  .time {
+    font-size: 0.8rem;
+  }
+
+  .titleOverlay {
+    padding: 1rem;
+    padding-left: 7rem; /* Leave space for back button */
+    padding-top: 1rem;
+  }
+
+  .titleOverlay h2 {
+    font-size: 1.25rem;
+  }
+
+  .episodeInfo {
+    font-size: 0.875rem;
+  }
+
+  .progressInfo {
+    font-size: 0.8rem;
+  }
+
+  .controls {
+    padding: 3rem 1rem 1rem;
+  }
+
+  .btn {
+    padding: 0.4rem;
+  }
+
+  .btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .centerPlayButton {
+    width: 80px;
+    height: 80px;
+  }
+
+  .centerPlayButton svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .nextEpisodeButton {
+    bottom: 80px;
+    right: 1rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .nextEpisodeLabel {
+    display: none;
+  }
+}
+
+/* Fullscreen adjustments */
+.playerContainer:fullscreen {
+  cursor: auto;
+}
+
+.playerContainer:fullscreen.hideCursor {
+  cursor: none;
+}
+
+.playerContainer:fullscreen .controls {
+  padding: 5rem 3rem 2rem;
+}
+
+.playerContainer:fullscreen .titleOverlay {
+  padding: 3rem;
+}
+
+/* Ensure subtitles are visible in fullscreen */
+.playerContainer:fullscreen video::cue {
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 1.2em;
+}
+
+/* Resume prompt */
+.resumePrompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+
+.resumePromptContent {
+  background: rgba(30, 30, 30, 0.95);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.resumePromptContent h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+}
+
+.resumePromptContent p {
+  margin: 0 0 1.5rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.resumePromptButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.resumeButton {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.resumeButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.resumeButtonPrimary {
+  gap: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 20;
+  animation: slideInRight 0.5s ease-out;
+}
+
+.nextEpisodeButton:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  background: #fff;
+}
+
+.nextEpisodeButton:active {
+  transform: translateY(-2px);
+}
+
+/* Resume prompt */
+.resumePrompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+
+.resumePromptContent {
+  background: rgba(30, 30, 30, 0.95);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.resumePromptContent h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+}
+
+.resumePromptContent p {
+  margin: 0 0 1.5rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.resumePromptButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.resumeButton {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.resumeButton:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.02);
+}
+
+.resumeButtonPrimary {
+  background: #e50914;
+  border-color: #e50914;
+}
+
+.resumeButtonPrimary:hover {
+  background: #f40612;
+  transform: scale(1.02);
+  box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+}
+
+/* Focus styles for keyboard navigation - Purple theme */
+.resumeButton:focus,
+.resumeButton:focus-visible,
+.resumeButton:global(.tv-focused) {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(168, 85, 247, 0.3), 0 0 15px rgba(168, 85, 247, 0.4) !important;
+  transform: scale(1.05) !important;
+  background: rgba(168, 85, 247, 0.2) !important;
+}
+
+.resumeButtonPrimary:focus,
+.resumeButtonPrimary:focus-visible,
+.resumeButtonPrimary:global(.tv-focused) {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(168, 85, 247, 0.3), 0 0 15px rgba(168, 85, 247, 0.4) !important;
+  transform: scale(1.05) !important;
+}
+
+/* Dialog Overlay */
+.dialogOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 200;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+
+.dialog {
+  background: rgba(30, 30, 30, 0.95);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: scaleUp 0.2s ease;
+}
+
+.dialog h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+}
+
+.dialog p {
+  margin: 0 0 1.5rem 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.5;
+}
+
+.dialogButtons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.cancelButton,
+.confirmButton {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.cancelButton {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.cancelButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.confirmButton {
+  background: #e50914;
+  border: 1px solid #e50914;
+  color: white;
+}
+
+.confirmButton:hover {
+  background: #f40612;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Video wrapper for pinch-to-zoom */
+.videoWrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 1;
+  /* touch-action is set via JS for proper pinch-zoom handling */
+}
+
+/* Zoom indicator */
+.zoomIndicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 100;
+  animation: zoomFadeIn 0.2s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+@keyframes zoomFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Reset zoom button */
+.resetZoomButton {
+  position: absolute;
+  bottom: 100px;
+  left: 1rem;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  z-index: 20;
+  transition: all 0.2s ease;
+  animation: slideInLeft 0.3s ease;
+}
+
+.resetZoomButton:hover {
+  background: rgba(229, 9, 20, 0.8);
+  border-color: rgba(229, 9, 20, 0.5);
+  transform: scale(1.05);
+}
+
+.resetZoomButton:active {
+  transform: scale(0.95);
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Mobile adjustments for zoom */
+@media (max-width: 768px) {
+  .resetZoomButton {
+    bottom: 90px;
+    left: 0.75rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .zoomIndicator {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+
+  .zoomIndicator svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Fullscreen zoom adjustments */
+.playerContainer:fullscreen .resetZoomButton {
+  bottom: 120px;
+  left: 2rem;
+}
+
+
+/* Portrait mode on mobile - fit video properly */
+@media (max-width: 768px) and (orientation: portrait) {
+  .playerContainer {
+    /* Use aspect ratio to maintain 16:9 in portrait */
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: auto;
+    max-height: 40vh;
+  }
+
+  .videoWrapper {
+    aspect-ratio: 16 / 9;
+  }
+
+  .video {
+    object-fit: contain;
+  }
+
+  /* Adjust controls for portrait */
+  .controls {
+    padding: 2rem 0.75rem 0.75rem;
+  }
+
+  .titleOverlay {
+    padding: 0.75rem;
+    padding-left: 6rem; /* Leave space for back button in portrait */
+    padding-top: 0.75rem;
+  }
+
+  .titleOverlay h2 {
+    font-size: 1rem;
+  }
+
+  .episodeInfo {
+    font-size: 0.75rem;
+  }
+
+  .progressInfo {
+    font-size: 0.7rem;
+  }
+
+  .centerPlayButton {
+    width: 60px;
+    height: 60px;
+  }
+
+  .centerPlayButton svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nextEpisodeButton {
+    bottom: 70px;
+    right: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .settingsMenu {
+    min-width: 180px;
+    max-height: 200px;
+  }
+
+  .zoomIndicator {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .resetZoomButton {
+    bottom: 70px;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.7rem;
+  }
+}
+
+/* Landscape fullscreen - fill the screen */
+@media (orientation: landscape) {
+  .playerContainer:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    aspect-ratio: unset;
+  }
+
+  .playerContainer:fullscreen .videoWrapper {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: unset;
+  }
+
+  .playerContainer:fullscreen .video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+/* Small phones in portrait */
+@media (max-width: 480px) and (orientation: portrait) {
+  .playerContainer {
+    max-height: 35vh;
+  }
+
+  .btn {
+    padding: 0.3rem;
+  }
+
+  .btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .time {
+    font-size: 0.7rem;
+  }
+
+  .progressContainer {
+    height: 4px;
+    margin-bottom: 1rem;
+  }
+
+  .leftControls,
+  .rightControls {
+    gap: 0.4rem;
+  }
+}
+
+/* Ensure fullscreen works properly on all devices */
+.playerContainer:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+}
+
+.playerContainer:-moz-full-screen {
+  width: 100vw;
+  height: 100vh;
+}
+
+.playerContainer:-ms-fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Mobile responsive for next episode button */
+@media (max-width: 480px) {
+  .nextEpisodeContainer {
+    bottom: 70px;
+    right: 0.75rem;
+    left: 0.75rem;
+  }
+
+  .nextEpisodeButton {
+    width: 100%;
+    min-width: unset;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .nextEpisodeCountdown {
+    width: 32px;
+    height: 32px;
+  }
+
+  .countdownNumber {
+    font-size: 0.75rem;
+  }
+
+  .nextEpisodeTitle {
+    font-size: 0.8rem;
+    max-width: none;
+  }
+
+  .nextEpisodeIcon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nextEpisodeDismiss {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    top: -8px;
+    right: -8px;
+  }
+
+  .nextEpisodeDismiss svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .nextEpisodeDismiss svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Player control button focus styles for TV/keyboard navigation */
+.btn.playerControlFocused,
+.btn:focus-visible {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 2px !important;
+  background: rgba(168, 85, 247, 0.3) !important;
+  transform: scale(1.15) !important;
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2), 0 0 20px rgba(168, 85, 247, 0.4) !important;
+  z-index: 10;
+}
+
+/* Ensure focus is visible on all control buttons */
+.btn[data-player-control]:focus,
+.btn[data-player-control]:focus-visible {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 2px !important;
+  background: rgba(168, 85, 247, 0.3) !important;
+  transform: scale(1.15) !important;
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2), 0 0 20px rgba(168, 85, 247, 0.4) !important;
+}
+
+/* Timeline focus style for row navigation */
+.progressContainer.timelineFocused {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.2), 0 0 25px rgba(168, 85, 247, 0.5) !important;
+  height: 10px !important;
+}
+
+.progressContainer.timelineFocused .progressThumb {
+  transform: translate(-50%, -50%) scale(1.5) !important;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.8) !important;
+}
+
+
+
+/* Top row control focus styles (sub/dub toggle, server button) */
+button[data-player-top-control].playerControlFocused,
+button[data-player-top-control]:focus-visible {
+  outline: 3px solid #a855f7 !important;
+  outline-offset: 2px !important;
+  background: rgba(168, 85, 247, 0.3) !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2), 0 0 20px rgba(168, 85, 247, 0.4) !important;
+}
+
+/* Server menu tab focus styles */
+.tab:focus,
+.tab:focus-visible,
+button[data-server-tab]:focus,
+button[data-server-tab]:focus-visible {
+  outline: 2px solid #a855f7 !important;
+  outline-offset: 2px !important;
+  background: rgba(168, 85, 247, 0.2) !important;
+  color: #a855f7 !important;
+}
+
+/* Server menu source item focus styles */
+.settingsOption:focus,
+.settingsOption:focus-visible,
+button[data-server-source]:focus,
+button[data-server-source]:focus-visible {
+  outline: 2px solid #a855f7 !important;
+  outline-offset: -2px !important;
+  background: rgba(168, 85, 247, 0.3) !important;
+  color: #fff !important;
+}
+
+/* Menu header with close button */
+.menuHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.menuCloseBtn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.menuCloseBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.menuCloseBtn:focus,
+.menuCloseBtn:focus-visible {
+  outline: 2px solid #a855f7;
+  outline-offset: 2px;
+  background: rgba(168, 85, 247, 0.3);
+}
+
+
+/* ============================================
+   iOS/Safari Specific Styles
+   ============================================ */
+
+/* iOS Safari video element fixes */
+.video {
+  /* Prevent iOS from showing native controls */
+  -webkit-appearance: none;
+  appearance: none;
+  /* Ensure video fills container properly on iOS */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  /* Prevent iOS from auto-playing in fullscreen */
+  -webkit-media-playback-requires-user-action: true;
+}
+
+/* iOS Safari fullscreen video styling */
+.video::-webkit-media-controls {
+  display: none !important;
+}
+
+.video::-webkit-media-controls-enclosure {
+  display: none !important;
+}
+
+.video::-webkit-media-controls-panel {
+  display: none !important;
+}
+
+/* iOS Safari touch handling */
+@supports (-webkit-touch-callout: none) {
+  .playerContainer {
+    /* Prevent iOS rubber-banding/bounce effect */
+    overscroll-behavior: contain;
+    /* Improve touch responsiveness */
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent text selection on long press */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .videoWrapper {
+    /* Ensure proper touch handling for pinch-zoom */
+    touch-action: manipulation;
+  }
+
+  /* Larger touch targets for iOS */
+  .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Ensure controls are visible and tappable on iOS */
+  .controls {
+    /* Prevent iOS from hiding controls */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+
+  /* Fix for iOS Safari progress bar touch */
+  .progressContainer {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    margin: -10px 0;
+  }
+
+  /* iOS Safari volume slider fix */
+  .volumeSlider {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .volumeSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/* iOS Safari specific media queries */
+@media screen and (-webkit-min-device-pixel-ratio: 2) and (max-device-width: 1024px) {
+  /* iPad and iPhone specific styles */
+  .centerPlayButton {
+    /* Ensure play button is easily tappable */
+    min-width: 80px;
+    min-height: 80px;
+  }
+
+  .nextEpisodeButton {
+    /* Ensure next episode button is easily tappable */
+    min-height: 48px;
+  }
+
+  /* Larger settings menu for touch */
+  .settingsMenu {
+    min-width: 250px;
+  }
+
+  .settingsOption {
+    min-height: 44px;
+    padding: 12px 16px;
+  }
+}
+
+/* Safari desktop specific fixes */
+@supports (background: -webkit-named-image(i)) {
+  .video {
+    /* Fix for Safari video rendering */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+/* iOS notch/safe area handling */
+@supports (padding: max(0px)) {
+  .controls {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .titleOverlay {
+    padding-left: max(10rem, calc(10rem + env(safe-area-inset-left))); /* Back button + safe area */
+    padding-right: max(2rem, env(safe-area-inset-right));
+    padding-top: max(2rem, env(safe-area-inset-top));
+  }
+
+  /* Fullscreen safe area handling */
+  .playerContainer:fullscreen .controls,
+  .playerContainer:-webkit-full-screen .controls {
+    padding-left: max(2rem, env(safe-area-inset-left));
+    padding-right: max(2rem, env(safe-area-inset-right));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* iOS landscape mode fixes */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .controls {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .titleOverlay {
+    padding: 1rem;
+    padding-left: max(7rem, calc(7rem + env(safe-area-inset-left))); /* Back button + safe area */
+  }
+
+  .titleOverlay h2 {
+    font-size: 1.25rem;
+  }
+
+  .centerPlayButton {
+    width: 60px;
+    height: 60px;
+  }
+
+  .centerPlayButton svg {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Fix for iOS Safari fullscreen video controls */
+.playerContainer:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+}
+
+.playerContainer:-webkit-full-screen .video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ensure webkit fullscreen works properly */
+.playerContainer:-webkit-full-screen .controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.playerContainer:-webkit-full-screen .titleOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* iOS Safari subtitle styling */
+@supports (-webkit-touch-callout: none) {
+  .video::cue {
+    /* Ensure subtitles are readable on iOS */
+    font-size: 1.1em;
+    line-height: 1.5;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 4px 8px;
+  }
+}
+
+/* Fix for iOS Safari button active states */
+@supports (-webkit-touch-callout: none) {
+  .btn:active {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+
+  .nextEpisodeButton:active {
+    transform: scale(0.98);
+  }
+
+  .retryButton:active {
+    transform: scale(0.95);
+  }
+}

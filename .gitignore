@@ -1,0 +1,101 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.next
+.cache
+# testing
+/coverage
+/extract-stream-service/node_modules
+# production
+/build
+.kiro
+/docs
+.vscode
+/data
+# Chromium executable (downloaded locally)
+/bin
+/Vixen-Extractor
+# misc
+.DS_Store
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+/data
+
+/cloudflare-proxy/node_modules
+/cloudflare-proxy/.wrangler
+/cloudflare-proxy/wrangler.local.toml
+mac-scan-tested.json
+mac-scan-tested.json
+message.txt
+
+/private
+results-2025-12-09T01-59-15.json
+results-2025-12-09T01-56-09.json
+results-2025-12-09T02-53-04.json
+results-2025-12-09T03-48-59.json
+working-2025-12-09T03-48-59.json
+
+# Debug and temp files
+debug-*.html
+debug-*.js
+debug-*.txt
+debug-*.json
+debug-*.png
+debug_*.html
+*-debug.txt
+*-debug.js
+
+# Analysis/dump files
+analysis-*.html
+dump-*.html
+*-analysis.html
+
+# Temp extraction files
+*-embed.html
+*-rcp.html
+*-prorcp.html
+*-response*.txt
+*-source-*.txt
+*-inline-script-*.js
+
+# Superembed temp files
+superembed-*.html
+superembed-*.json
+superembed-*.png
+
+# Rapidshare temp files
+rapidshare-*.html
+rapidshare-*.js
+rapidshare-*.txt
+rapidairmax-*.js
+
+# 1movies temp files
+1movies-*.html
+1movies-*.json
+1movies-*.txt
+1movies-*.js
+
+# Player dumps
+player-*.html
+
+# Misc temp files
+*.log
+decoded-*.txt
+formatted_error.txt
+syntax_error.txt
+*-screenshot*.png
+streamsrcs-*.html
+
+# Results files with timestamps
+results-*.json
+working-*.json
